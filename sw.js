@@ -15,7 +15,7 @@
    viejas se borran solas.
    ============================================================================ */
 
-var VERSION = 'cancionero-v4';
+var VERSION = 'cancionero-v5';
 
 /* Lo mínimo para que la app abra sin conexión. Las rutas son relativas al
    propio sw.js, así que sirven igual en GitHub Pages (/Cancionero-V2.5/) que
