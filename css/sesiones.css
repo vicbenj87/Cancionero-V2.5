@@ -32,7 +32,7 @@
   padding: calc(var(--u) * 1.2) calc(var(--u) * 1.4);
 }
 .sesiones__campo:focus-visible { outline: 2px solid var(--laton-claro); outline-offset: 1px; }
-#sesion-codigo { font-variant-numeric: tabular-nums; letter-spacing: .12em; text-transform: uppercase; }
+#sesion-codigo { font-variant-numeric: tabular-nums; letter-spacing: .12em; }
 
 .sesiones__fila { display: flex; gap: var(--u); margin-top: var(--u); }
 
