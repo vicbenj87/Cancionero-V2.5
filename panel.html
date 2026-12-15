@@ -8,54 +8,65 @@
 <title>Panel · Cancionero</title>
 <link rel="icon" href="media/pwa/favicon-48.png">
 <style>
-  :root { --fondo:#0b1020; --caja:#141b33; --borde:#26304f; --texto:#e8ecf7; --tenue:#9aa4c2;
-          --acento:#f2a93b; --ok:#4cc38a; --mal:#ef6b6b; }
+  /* Mismos colores y letras que la app (css/app.css) para que se sienta un solo lugar. */
+  :root { --noche:#0b1020; --noche-2:#121a2e; --noche-3:#1a2440; --linea:rgba(242,237,225,.10);
+          --hueso:#f2ede1; --tenue:rgba(242,237,225,.58); --laton:#c9a44c; --laton-claro:#e8d29a;
+          --menta:#7cb9a4; --alerta:#e08a6a;
+          --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+          --interfaz:"Segoe UI",Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--fondo); color:var(--texto);
-         font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 16px 16px 80px; }
-  h1 { font-size: 1.4rem; margin: 8px 0 4px; }
-  h2 { font-size: 1.1rem; margin: 0 0 10px; }
-  .tenue { color: var(--tenue); font-size: .92rem; }
-  .caja { background: var(--caja); border: 1px solid var(--borde); border-radius: 12px;
-          padding: 16px; margin: 14px 0; }
+  body { margin:0; background:var(--noche); color:var(--hueso); font:16px/1.5 var(--interfaz);
+         -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 96px; }
+  h1 { font: 500 1.9rem/1.15 var(--display); margin: 6px 0 4px; letter-spacing: -.01em; }
+  h2 { font: 500 1.3rem/1.2 var(--display); margin: 0 0 6px; }
+  h3 { font-size: 1rem; font-weight: 600; margin: 18px 0 8px; }
+  .tenue { color: var(--tenue); font-size: .92rem; margin: 4px 0; }
+  .bloque { padding: 22px 0; border-top: 1px solid var(--linea); }
+  .bloque:first-of-type { border-top: 0; }
   .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   input, button { font: inherit; }
   input[type=email], input[type=password], input[type=date], input[type=search] {
-    background:#0e1428; color:var(--texto); border:1px solid var(--borde); border-radius:8px;
-    padding:10px 12px; min-width: 0; flex: 1 1 200px; }
-  button { background:#222c4d; color:var(--texto); border:1px solid var(--borde); border-radius:8px;
-           padding:9px 14px; cursor:pointer; }
-  button:hover { border-color: var(--acento); }
-  button.principal { background: var(--acento); color:#1b1200; border-color: var(--acento); font-weight: 600; }
-  button.peligro { color: var(--mal); }
-  button.mini { padding: 4px 9px; font-size: .9rem; }
+    background:var(--noche-2); color:var(--hueso); border:1px solid var(--linea); border-radius:8px;
+    padding:11px 12px; min-width:0; flex:1 1 200px; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline:2px solid var(--laton-claro); outline-offset:2px; }
+  button, .boton { display:inline-flex; align-items:center; min-height:42px; background:var(--noche-3);
+           color:var(--hueso); border:1px solid var(--linea); border-radius:8px; padding:0 16px;
+           cursor:pointer; text-decoration:none; }
+  button:hover, .boton:hover { border-color: var(--laton); }
+  button.principal, .boton.principal { background:var(--laton); color:#1a1405; border-color:var(--laton); font-weight:600; }
+  button.peligro { color: var(--alerta); }
+  button.mini { min-height:34px; padding: 0 10px; font-size: .9rem; }
   button:disabled { opacity: .5; cursor: default; }
-  ul.lista { list-style: none; padding: 0; margin: 8px 0 0; }
-  ul.lista li { display:flex; gap:8px; align-items:center; padding:7px 0; border-top:1px solid var(--borde); }
+  ul.lista { list-style:none; padding:0; margin:6px 0 0; }
+  ul.lista li { display:flex; gap:8px; align-items:center; padding:9px 0; border-top:1px solid var(--linea); }
   ul.lista li:first-child { border-top: 0; }
   ul.lista .crece { flex: 1; min-width: 0; }
-  .num { color: var(--acento); font-variant-numeric: tabular-nums; min-width: 2.2em; }
-  .etiqueta { font-size:.78rem; padding:2px 8px; border-radius:99px; background:#1f3a2c; color:var(--ok); }
-  #aviso { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 92vw;
-           background:#1d2542; border:1px solid var(--borde); padding:10px 16px; border-radius:10px;
-           box-shadow: 0 6px 20px rgba(0,0,0,.4); display:none; z-index: 5; }
-  #aviso.mal { border-color: var(--mal); }
-  #aviso.ok { border-color: var(--ok); }
-  #resultados { max-height: 260px; overflow: auto; }
+  .num { color: var(--laton); font-variant-numeric: tabular-nums; min-width: 2.4em; }
+  .etiqueta { font-size:.8rem; padding:2px 9px; border-radius:99px; background:rgba(124,185,164,.15); color:var(--menta); white-space:nowrap; }
+  .caja-form { background:var(--noche-2); border:1px solid var(--linea); border-radius:12px; padding:16px; margin-top:14px; }
+  #resultados { max-height: 280px; overflow: auto; }
+  .usuario { display:flex; justify-content:space-between; align-items:center; gap:8px; color:var(--tenue); font-size:.9rem; }
+  #aviso { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); max-width:92vw;
+           background:var(--noche-3); border:1px solid var(--linea); padding:11px 16px; border-radius:10px;
+           box-shadow:0 8px 24px rgba(0,0,0,.45); display:none; z-index:60; }
+  #aviso.mal { border-color: var(--alerta); }
+  #aviso.ok { border-color: var(--menta); }
+  .caja-form h3 { margin-top: 0; }
+  @media (max-width: 560px) {
+    #semanas li, #historial li { flex-wrap: wrap; }
+    #semanas .crece, #historial .crece { flex-basis: 100%; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Panel del Cancionero</h1>
-  <p class="tenue">Lo que guardes acá lo ven todos los que usan la app, sin tocar GitHub.
-    <a href="./" style="color:var(--acento)">Ir a la app</a></p>
-
   <!-- 1 · Login -->
-  <section class="caja" id="sec-login" hidden>
-    <h2>Entrar</h2>
-    <form id="form-login" class="fila">
+  <section class="bloque" id="sec-login" hidden>
+    <h1>Entrar al panel</h1>
+    <p class="tenue">Solo para quien arma la lista del domingo y corrige las letras.</p>
+    <form id="form-login" class="fila" style="margin-top:14px">
       <input type="email" id="correo" placeholder="Correo" autocomplete="username" required>
       <input type="password" id="clave" placeholder="Contraseña" autocomplete="current-password" required>
       <button class="principal" type="submit">Entrar</button>
@@ -66,13 +77,13 @@
   <p id="cargando" class="tenue">Cargando…</p>
 
   <div id="sec-panel" hidden>
-    <div class="fila tenue">
+    <div class="usuario">
       <span id="quien"></span>
       <button class="mini" id="btn-salir" type="button">Salir</button>
     </div>
 
-    <!-- 2 · Carga inicial (solo si la nube está vacía) -->
-    <section class="caja" id="sec-inicial" hidden>
+    <!-- Carga inicial (solo si la nube está vacía) -->
+    <section class="bloque" id="sec-inicial" hidden>
       <h2>Primera vez: la nube está vacía</h2>
       <p>Se suben las <b id="ini-canciones"></b> canciones de <code>js/data/canciones.js</code>
          y las <b id="ini-semanas"></b> semanas de <code>js/config.js</code>, tal cual están hoy.
@@ -80,42 +91,43 @@
       <button class="principal" id="btn-inicial" type="button">Subir a la nube</button>
     </section>
 
-    <!-- 3 · Lista semanal -->
-    <section class="caja" id="sec-semanal">
-      <h2>Lista de la semana</h2>
-      <p class="tenue" id="semanal-estado"></p>
+    <!-- Lista semanal: el botón "Esta semana" de la app -->
+    <section class="bloque" id="sec-semanal">
+      <h1>Lista del domingo</h1>
+      <p class="tenue">Son las canciones del botón <b>Esta semana</b> de la app. <span id="semanal-estado"></span></p>
       <ul class="lista" id="semanas"></ul>
 
-      <h2 style="margin-top:18px" id="titulo-form">Nueva semana</h2>
-      <div class="fila">
-        <label class="tenue" for="desde">Vale desde el</label>
-        <input type="date" id="desde" style="flex:0 1 190px">
-      </div>
-      <p class="tenue">Elegidas: <b id="cuenta">0</b> de 15</p>
-      <ul class="lista" id="elegidas"></ul>
-      <div class="fila" style="margin-top:10px">
-        <input type="search" id="buscar" placeholder="Buscar canción por título o número…" autocomplete="off">
-      </div>
-      <ul class="lista" id="resultados"></ul>
-      <div class="fila" style="margin-top:12px">
-        <button class="principal" id="btn-guardar-semana" type="button">Guardar semana</button>
-        <button id="btn-limpiar" type="button">Limpiar</button>
+      <div class="caja-form">
+        <h3 id="titulo-form">Nueva semana</h3>
+        <div class="fila">
+          <label class="tenue" for="desde">Vale desde el</label>
+          <input type="date" id="desde" style="flex:0 1 190px">
+        </div>
+        <p class="tenue">Elegidas: <b id="cuenta">0</b> de 15</p>
+        <ul class="lista" id="elegidas"></ul>
+        <div class="fila" style="margin-top:10px">
+          <input type="search" id="buscar" placeholder="Buscar canción por título o número…" autocomplete="off">
+        </div>
+        <ul class="lista" id="resultados"></ul>
+        <div class="fila" style="margin-top:12px">
+          <button class="principal" id="btn-guardar-semana" type="button">Guardar semana</button>
+          <button id="btn-limpiar" type="button">Empezar de nuevo</button>
+        </div>
       </div>
     </section>
 
-    <!-- 4 · Repertorio -->
-    <section class="caja">
-      <h2>Repertorio</h2>
+    <!-- Letras -->
+    <section class="bloque">
+      <h2>Letras</h2>
       <p class="tenue" id="rep-estado"></p>
-      <a href="editor.html"><button class="principal" type="button">Editar repertorio</button></a>
-      <p class="tenue">En el editor vas a ver dos botones nuevos: <b>Traer de la nube</b> y
-        <b>Publicar en la nube</b>.</p>
+      <p style="margin-top:10px"><a class="boton" href="editor.html">Editar letras</a></p>
+      <p class="tenue">En el editor: primero <b>Traer de la nube</b>, corregís, y al final <b>Publicar en la nube</b>.</p>
     </section>
 
-    <!-- 5 · Historial -->
-    <section class="caja">
-      <h2>Historial (para volver atrás)</h2>
-      <p class="tenue">Cada vez que publicás, la versión anterior se guarda acá. No se puede borrar.</p>
+    <!-- Historial -->
+    <section class="bloque">
+      <h2>Historial</h2>
+      <p class="tenue">Cada vez que guardás o publicás, la versión anterior queda acá y se puede recuperar.</p>
       <ul class="lista" id="historial"></ul>
     </section>
   </div>
@@ -123,6 +135,7 @@
 <div id="aviso" role="status"></div>
 
 <!-- Datos del repo: solo para la carga inicial. -->
+<script src="js/admin-nav.js"></script>
 <script src="js/config.js"></script>
 <script src="js/data/canciones.js"></script>
 <script type="module" src="js/panel.js"></script>

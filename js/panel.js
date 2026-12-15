@@ -44,6 +44,10 @@ function hoyTexto(fecha) {
   const f = fecha || new Date();
   return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0');
 }
+function fechaLarga(txt) {
+  const f = fechaLocal(txt);
+  return f ? f.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : txt;
+}
 function proximoDomingo() {
   const f = new Date();
   f.setDate(f.getDate() + ((7 - f.getDay()) % 7));
@@ -98,14 +102,14 @@ async function cargarTodo() {
   }
 
   $('#rep-estado').textContent = repertorio
-    ? comoLista(repertorio.canciones).length + ' canciones en la nube · versión ' + repertorio.version +
-      ' · ' + new Date(repertorio.actualizado).toLocaleString('es-AR')
+    ? comoLista(repertorio.canciones).length + ' canciones en la nube. Última publicación: ' +
+      new Date(repertorio.actualizado).toLocaleString('es-AR') + '.'
     : 'Todavía no hay repertorio en la nube.';
 
   const ls = publico.listaSemanal;
   $('#semanal-estado').textContent = ls
-    ? 'Versión ' + ls.version + ' · guardada ' + new Date(ls.actualizado).toLocaleString('es-AR')
-    : 'Todavía no hay lista semanal en la nube.';
+    ? 'Última vez guardada: ' + new Date(ls.actualizado).toLocaleString('es-AR') + '.'
+    : 'Todavía no hay lista en la nube.';
 
   pintarSemanas();
   pintarElegidas();
@@ -119,7 +123,7 @@ function pintarSemanas() {
   if (!semanas.length) { ul.appendChild(li(span('No hay semanas cargadas.', 'tenue'))); return; }
   const vigente = desdeVigente();
   [...semanas].sort((a, b) => (a.desde < b.desde ? 1 : -1)).forEach((s) => {
-    const texto = span('Desde ' + s.desde + ' · ' + s.ids.length + ' canciones: ' +
+    const texto = span('Desde el ' + fechaLarga(s.desde) + ' · ' + s.ids.length + ' canciones: ' +
       s.ids.map(tituloDe).join(', '), 'crece');
     const fila = li(texto);
     if (s.desde === vigente) { fila.insertBefore(span('vigente hoy', 'etiqueta'), texto); }
@@ -142,7 +146,7 @@ function pintarElegidas() {
       boton('✕', () => { elegidas.splice(i, 1); pintarElegidas(); buscar(); }, 'peligro')
     ));
   });
-  $('#titulo-form').textContent = editandoDesde ? 'Editando la semana del ' + editandoDesde : 'Nueva semana';
+  $('#titulo-form').textContent = editandoDesde ? 'Editando la semana del ' + fechaLarga(editandoDesde) : 'Nueva semana';
 }
 
 function mover(i, delta) {
@@ -238,14 +242,14 @@ async function pintarHistorial() {
   const lista = await leerHistorial(40);
   if (!lista.length) { ul.appendChild(li(span('Todavía no hay versiones anteriores.', 'tenue'))); return; }
   lista.forEach((h) => {
-    const que = h.que === 'repertorio' ? 'Repertorio' : 'Lista semanal';
+    const que = h.que === 'repertorio' ? 'Letras' : 'Lista del domingo';
     const detalle = h.que === 'repertorio'
       ? comoLista(h.datos && h.datos.canciones).length + ' canciones'
       : comoLista(h.datos && h.datos.semanas).length + ' semana(s)';
     ul.appendChild(li(
       span(que + ' v' + h.version + ' · ' + detalle + ' · reemplazada el ' +
         new Date(h.fecha).toLocaleString('es-AR'), 'crece'),
-      boton('Volver a esta', (ev) => restaurar(h, ev.target))
+      boton('Recuperar', (ev) => restaurar(h, ev.target))
     ));
   });
 }
