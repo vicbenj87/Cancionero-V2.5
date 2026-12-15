@@ -27,12 +27,13 @@ const MAX_SALAS = 5;
 const MAX_OYENTES = 15;
 const VIDA_MS = 30 * 60 * 1000;
 const GRACIA_MS = 15 * 60 * 1000;
-const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; // sin 0/O, 1/l/I
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // solo mayúsculas, sin 0/O ni 1/I: se dicta y se tipea sin dudas
 const CLAVE_NOMBRE = 'cancionero.sesion.nombre';
 const CLAVE_DIRECTOR = 'cancionero.sesion.director';
 
 const $ = (s) => document.querySelector(s);
-let fb = null;            // { auth, db, D }
+let fb = null;            // { auth, db, D }  identidad del director (la de este navegador)
+let fbOy = null;          // { auth, db, D }  identidad propia de oyente, solo en esta pestaña
 let actual = null;        // { rol: 'director'|'oyente', codigo, lugar, ... , apagar: [] }
 let desfase = 0;          // diferencia reloj local / servidor
 
@@ -54,6 +55,27 @@ async function cargarFirebase() {
 }
 const ahora = () => Date.now() + desfase;
 const uid = () => fb.auth.currentUser.uid;
+const uidOy = () => fbOy.auth.currentUser.uid;
+
+/* El oyente usa una identidad anónima aparte, que vive solo en esta pestaña.
+   Así se puede seguir una sesión desde otra pestaña o ventana del mismo
+   navegador (aunque ahí mismo dirijas otra, o hayas entrado al panel). */
+async function cargarOyente() {
+  if (fbOy) { return fbOy; }
+  const [A, D, App, nucleo] = await Promise.all([
+    import(SDK + 'firebase-auth.js'),
+    import(SDK + 'firebase-database.js'),
+    import(SDK + 'firebase-app.js'),
+    import('./nube-admin.js')
+  ]);
+  const app = App.initializeApp(nucleo.firebaseConfig, 'oyente');
+  const auth = A.initializeAuth(app, { persistence: A.inMemoryPersistence });
+  await A.signInAnonymously(auth);
+  const db = D.getDatabase(app);
+  D.onValue(D.ref(db, '.info/serverTimeOffset'), (s) => { desfase = s.val() || 0; });
+  fbOy = { auth, db, D };
+  return fbOy;
+}
 
 function ultimaActividad(l) { return l.actividad || l.creada; }
 function vigente(l) {
@@ -306,16 +328,15 @@ async function retomarSiCorresponde() {
 
 /* ============================================================== OYENTE == */
 async function unirse(nombre, codigo) {
-  if (!/^[A-Za-z0-9]{6}$/.test(codigo)) { throw new Error('El código tiene 6 letras o números. Revisalo.'); }
-  const { db, D } = await cargarFirebase();
-  const yo = uid();
+  codigo = codigo.replace(/\s+/g, '').toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(codigo)) { throw new Error('El código tiene 6 letras o números. Revisalo.'); }
+  const { db, D } = await cargarOyente();
   const sala = (await D.get(D.ref(db, 'sesiones/salas/' + codigo))).val();
   if (!sala) { throw new Error('No hay ninguna sesión con ese código. Revisá mayúsculas y minúsculas.'); }
   const lugar = (await D.get(D.ref(db, 'sesiones/lugares/' + sala.lugar))).val();
   if (!lugar || lugar.director !== sala.director || lugar.creada !== sala.creada || !vigente(lugar)) {
     throw new Error('Esa sesión ya terminó.');
   }
-  if (sala.director === yo) { throw new Error('Esa sesión la dirigís vos.'); }
 
   const lugarOyente = await ocuparLugarOyente(codigo, nombre);
   if (!lugarOyente) { throw new Error('La sesión está llena (' + MAX_OYENTES + ' personas).'); }
@@ -374,14 +395,14 @@ async function unirse(nombre, codigo) {
 }
 
 async function ocuparLugarOyente(codigo, nombre, preferido) {
-  const { db, D } = fb;
+  const { db, D } = fbOy;
   const orden = [];
   if (preferido) { orden.push(preferido); }
   for (let n = 1; n <= MAX_OYENTES; n++) { if (n !== preferido) { orden.push(n); } }
   for (const n of orden) {
     const r = D.ref(db, 'sesiones/oyentes/' + codigo + '/' + n);
     try {
-      await D.set(r, { uid: uid(), nombre });
+      await D.set(r, { uid: uidOy(), nombre });
       D.onDisconnect(r).remove();
       return n;
     } catch (e) { /* ocupado */ }
@@ -418,7 +439,7 @@ function salir(motivo) {
   const s = actual;
   actual = null;
   s.apagar.forEach((fn) => { try { fn(); } catch (e) { /* nada */ } });
-  const { db, D } = fb;
+  const { db, D } = fbOy;
   const r = D.ref(db, 'sesiones/oyentes/' + s.codigo + '/' + s.lugarOyente);
   D.onDisconnect(r).cancel();
   D.remove(r).catch(() => {});
