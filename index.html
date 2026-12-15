@@ -60,6 +60,7 @@
 
 <link rel="stylesheet" href="css/backgrounds.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/sesiones.css">
 </head>
 <body>
 
@@ -118,6 +119,46 @@
       <div class="semanal__panel" id="panel-semanal" hidden>
         <p class="semanal__titulo">Repertorio de esta semana</p>
         <ul class="semanal__lista" id="semanal-lista"></ul>
+      </div>
+    </div>
+
+    <!-- Sesiones en vivo (Director / Oyente). Lógica en js/sesiones.js. -->
+    <div class="semanal sesiones" id="sesiones">
+      <button class="semanal__boton" id="btn-sesiones" type="button"
+              aria-haspopup="true" aria-expanded="false" aria-controls="panel-sesiones">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="2.2"></circle>
+          <path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"></path>
+          <path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"></path>
+        </svg>
+        Sesiones
+      </button>
+      <div class="semanal__panel sesiones__panel" id="panel-sesiones" hidden>
+        <p class="semanal__titulo">Sesiones en vivo</p>
+        <ul class="semanal__lista" id="sesiones-lista"></ul>
+
+        <div id="sesiones-en-curso" hidden>
+          <p class="sesiones__texto" id="sesiones-en-curso-texto"></p>
+          <button class="sesiones__boton" id="btn-dejar" type="button">Salir de la sesión</button>
+        </div>
+
+        <div id="sesiones-formularios">
+          <label class="sesiones__etiqueta" for="sesion-nombre">Tu nombre</label>
+          <input class="sesiones__campo" id="sesion-nombre" type="text" maxlength="30" autocomplete="nickname">
+
+          <form id="form-unirse" class="sesiones__fila">
+            <input class="sesiones__campo" id="sesion-codigo" type="text" maxlength="6"
+                   placeholder="Código de 6" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   aria-label="Código de la sesión">
+            <button class="sesiones__boton" id="btn-unirse" type="submit">Unirme</button>
+          </form>
+
+          <div class="sesiones__crear">
+            <button class="sesiones__boton sesiones__boton--principal" id="btn-crear" type="button">Crear sesión y dirigir</button>
+            <p class="sesiones__nota" id="crear-nota"></p>
+          </div>
+        </div>
+        <p class="sesiones__error" id="sesiones-error" role="alert" hidden></p>
       </div>
     </div>
   </div>
@@ -238,5 +279,6 @@
 <script src="js/nube.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pwa.js"></script>
+<script type="module" src="js/sesiones.js"></script>
 </body>
 </html>
