@@ -116,7 +116,25 @@
      Si el JSON falla, se vuelve a lo que hubiera cargado el <script>.
      ====================================================================== */
 
+  /* Nube (Firebase, ver js/nube.js): si responde, manda lo publicado desde
+     el panel; si no, lo de siempre (canciones.js y config.js). */
+  function aplicarNube(n) {
+    if (n && n.listaSemanal && Array.isArray(n.listaSemanal.semanas) && CFG.listaSemanal) {
+      CFG.listaSemanal.semanas = n.listaSemanal.semanas;
+    }
+    var rep = n && n.repertorio;
+    return (rep && Array.isArray(rep.canciones) && rep.canciones.length) ? rep : null;
+  }
+
   function obtenerDatos() {
+    if (!window.CANCIONERO_NUBE) { return obtenerDatosLocales(); }
+    return window.CANCIONERO_NUBE.leer().then(
+      function (n) { return aplicarNube(n) || obtenerDatosLocales(); },
+      function () { return obtenerDatosLocales(); }
+    );
+  }
+
+  function obtenerDatosLocales() {
     var cfg = CFG.datos || { origen: 'auto', rutaJson: 'js/data/canciones.json' };
     var incrustados = window.CANCIONERO_DATA || null;
     var quiereJson = cfg.origen === 'json' || (cfg.origen === 'auto' && !incrustados);
@@ -1242,6 +1260,14 @@
       renderIndice();
       renderListaSemanal();                    // ya con el repertorio cargado
       leerRuta();                              // respeta un enlace directo
+
+      if (window.CANCIONERO_NUBE) {            // cambios publicados con la app abierta
+        window.CANCIONERO_NUBE.vigilar(function (n) {
+          var rep = aplicarNube(n);
+          if (rep) { DATOS = rep; cargarCanciones(); renderIndice(); }
+          renderListaSemanal();
+        });
+      }
     });
   }
 

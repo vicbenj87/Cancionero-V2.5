@@ -1141,6 +1141,9 @@
     conectarEventos();
   }
 
+  /* Para js/editor-nube.js (botones de la nube). No cambia nada de lo demás. */
+  window.CANCIONERO_EDITOR = { construirDatos: construirDatos, volcarCanciones: volcarCanciones };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', iniciar);
   } else {
