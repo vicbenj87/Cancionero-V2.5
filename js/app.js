@@ -1027,8 +1027,17 @@
     var partes = (location.hash || '').replace(/^#\/?/, '').split('/');
 
     if (partes[0] === 'c' && partes[1]) {
+      /* Misma canción ya abierta (llega de una sesión en vivo): solo se pasa
+         de diapositiva, con su transición, sin reabrir todo. */
+      var idRuta = parseInt(partes[1], 10);
+      var indiceRuta = (parseInt(partes[2], 10) || 1) - 1;
+      if (estado.cancion && estado.cancion.id === idRuta &&
+          dom.visor.getAttribute('data-abierto') === 'true') {
+        irADiapositiva(indiceRuta);
+        return;
+      }
       cerrarPantallaLetra();
-      abrirCancion(parseInt(partes[1], 10), (parseInt(partes[2], 10) || 1) - 1);
+      abrirCancion(idRuta, indiceRuta);
     } else if (partes[0] === 'letra' && partes[1]) {
       abrirPantallaLetra(parseInt(partes[1], 10));
     } else {
@@ -1270,6 +1279,16 @@
       }
     });
   }
+
+  /* Para js/sesiones.js: qué se está mostrando de verdad en pantalla. */
+  window.CANCIONERO_APP = {
+    rutaMostrada: function () {
+      if (estado.cancion && dom.visor && dom.visor.getAttribute('data-abierto') === 'true') {
+        return '#/c/' + estado.cancion.id + '/' + (estado.indice + 1);
+      }
+      return null;
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', iniciar);
