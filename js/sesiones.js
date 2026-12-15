@@ -328,10 +328,15 @@ async function retomarSiCorresponde() {
 
 /* ============================================================== OYENTE == */
 async function unirse(nombre, codigo) {
-  codigo = codigo.replace(/\s+/g, '').toUpperCase();
-  if (!/^[A-Z0-9]{6}$/.test(codigo)) { throw new Error('El código tiene 6 letras o números. Revisalo.'); }
+  codigo = codigo.replace(/\s+/g, '');
+  if (!/^[A-Za-z0-9]{6}$/.test(codigo)) { throw new Error('El código tiene 6 letras o números. Revisalo.'); }
   const { db, D } = await cargarOyente();
-  const sala = (await D.get(D.ref(db, 'sesiones/salas/' + codigo))).val();
+  // Los códigos nuevos son solo mayúsculas; se prueba tal cual y en mayúsculas.
+  let sala = (await D.get(D.ref(db, 'sesiones/salas/' + codigo))).val();
+  if (!sala && codigo !== codigo.toUpperCase()) {
+    codigo = codigo.toUpperCase();
+    sala = (await D.get(D.ref(db, 'sesiones/salas/' + codigo))).val();
+  }
   if (!sala) { throw new Error('No hay ninguna sesión con ese código. Revisá mayúsculas y minúsculas.'); }
   const lugar = (await D.get(D.ref(db, 'sesiones/lugares/' + sala.lugar))).val();
   if (!lugar || lugar.director !== sala.director || lugar.creada !== sala.creada || !vigente(lugar)) {
