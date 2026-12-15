@@ -208,7 +208,7 @@ async function crear(nombre) {
     throw new Error('No se pudo crear la sesión. Probá de nuevo.');
   }
 
-  try { localStorage.setItem(CLAVE_DIRECTOR, JSON.stringify({ codigo, lugar })); } catch (e) { /* sin memoria */ }
+  try { sessionStorage.setItem(CLAVE_DIRECTOR, JSON.stringify({ codigo, lugar })); } catch (e) { /* sin memoria */ }
   dirigir({ codigo, lugar, creada, nombre: nombreSala });
 }
 
@@ -294,7 +294,7 @@ async function terminar(motivo) {
   const s = actual;
   actual = null;
   s.apagar.forEach((fn) => { try { fn(); } catch (e) { /* nada */ } });
-  try { localStorage.removeItem(CLAVE_DIRECTOR); } catch (e) { /* nada */ }
+  try { sessionStorage.removeItem(CLAVE_DIRECTOR); } catch (e) { /* nada */ }
   const { db, D } = fb;
   try {
     const oy = (await D.get(D.ref(db, 'sesiones/oyentes/' + s.codigo))).val() || {};
@@ -309,9 +309,13 @@ async function terminar(motivo) {
   if (motivo) { avisoBreve(motivo); }
 }
 
+/* Solo la pestaña que creó la sesión la retoma al recargarse (sessionStorage
+   es de cada pestaña). Otra pestaña del mismo navegador queda libre para
+   unirse como oyente. Por eso tampoco se retoma si se abrió un enlace ?sesion=. */
 async function retomarSiCorresponde() {
+  try { localStorage.removeItem(CLAVE_DIRECTOR); } catch (e) { /* restos de la versión anterior */ }
   let guardada = null;
-  try { guardada = JSON.parse(localStorage.getItem(CLAVE_DIRECTOR) || 'null'); } catch (e) { /* nada */ }
+  try { guardada = JSON.parse(sessionStorage.getItem(CLAVE_DIRECTOR) || 'null'); } catch (e) { /* nada */ }
   if (!guardada) { return; }
   try {
     const { db, D } = await cargarFirebase();
@@ -323,7 +327,7 @@ async function retomarSiCorresponde() {
       return;
     }
   } catch (e) { /* sin red */ }
-  try { localStorage.removeItem(CLAVE_DIRECTOR); } catch (e) { /* nada */ }
+  try { sessionStorage.removeItem(CLAVE_DIRECTOR); } catch (e) { /* nada */ }
 }
 
 /* ============================================================== OYENTE == */
@@ -586,7 +590,7 @@ function iniciar() {
     $('#sesion-nombre').focus();
   }
 
-  retomarSiCorresponde();
+  if (!param) { retomarSiCorresponde(); }
 }
 
 if (document.readyState === 'loading') {
