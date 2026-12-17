@@ -15,7 +15,7 @@
    viejas se borran solas.
    ============================================================================ */
 
-var VERSION = 'cancionero-v7';
+var VERSION = 'cancionero-v8';
 
 /* Lo mínimo para que la app abra sin conexión. Las rutas son relativas al
    propio sw.js, así que sirven igual en GitHub Pages (/Cancionero-V2.5/) que
@@ -27,12 +27,12 @@ var PRECACHE = [
   './manifest.webmanifest',
   './css/app.css',
   './css/backgrounds.css',
-  './css/sesiones.css?v=7',
+  './css/sesiones.css?v=8',
   './css/editor.css',
   './js/config.js',
   './js/data/canciones.js',
   './js/nube.js',
-  './js/sesiones.js?v=7',
+  './js/sesiones.js?v=8',
   './js/app.js',
   './js/editor.js',
   './js/nube-admin.js',
@@ -40,6 +40,7 @@ var PRECACHE = [
   './js/editor-nube.js',
   './js/pwa.js',
   './media/marca/logo-ibm-el-vivero.png',
+  './media/marca/logo-cabecera.png',
   './media/pwa/icon-192.png',
   './media/pwa/icon-512.png',
   './media/pwa/apple-touch-icon.png'
