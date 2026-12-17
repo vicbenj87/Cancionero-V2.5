@@ -467,6 +467,51 @@ function avisoBreve(texto) {
   setTimeout(() => a.remove(), 4500);
 }
 
+/* Los menús desplegables (Sesiones y Esta semana) se anclan a su botón.
+   Cuando la barra se acomoda en dos filas (celular girado, tablet), el botón
+   puede quedar en cualquier lado y el menú salirse de la pantalla: acá se lo
+   corre lo justo para que entre entero. En celular vertical Sesiones sale
+   como hoja desde abajo (css/sesiones.css) y no se toca. */
+const MARGEN_MENU = 12;
+function encajarMenu(panel) {
+  if (!panel || panel.hidden) { return; }
+  panel.style.left = '';
+  panel.style.right = '';
+  if (getComputedStyle(panel).position === 'fixed') { return; }   // hoja de abajo
+  panel.style.left = '0px';
+  panel.style.right = 'auto';
+  let r = panel.getBoundingClientRect();
+  const ancho = document.documentElement.clientWidth;
+  let corrimiento = 0;
+  if (r.right > ancho - MARGEN_MENU) { corrimiento = (ancho - MARGEN_MENU) - r.right; }
+  if (r.left + corrimiento < MARGEN_MENU) { corrimiento = MARGEN_MENU - r.left; }
+  if (corrimiento) { panel.style.left = corrimiento + 'px'; }
+
+  // Alto: con el celular acostado queda poco lugar abajo del botón. Primero se
+  // sube la página hasta que la barra de búsqueda quede pegada arriba (es
+  // "sticky") y después se limita el alto del menú a lo que entra.
+  panel.style.maxHeight = '';
+  r = panel.getBoundingClientRect();
+  const alto = window.innerHeight;
+  if (alto - r.top - MARGEN_MENU < 260) {
+    const barra = panel.closest('.controles-indice');
+    const subir = barra ? barra.getBoundingClientRect().top : 0;
+    if (subir > 0) { window.scrollBy(0, subir); r = panel.getBoundingClientRect(); }
+  }
+  const disponible = alto - r.top - MARGEN_MENU;
+  if (r.bottom > alto - MARGEN_MENU) { panel.style.maxHeight = Math.max(160, disponible) + 'px'; }
+}
+function vigilarMenus() {
+  ['#panel-sesiones', '#panel-semanal'].forEach((sel) => {
+    const panel = $(sel);
+    if (!panel) { return; }
+    new MutationObserver(() => encajarMenu(panel)).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  });
+  window.addEventListener('resize', () => {
+    ['#panel-sesiones', '#panel-semanal'].forEach((sel) => encajarMenu($(sel)));
+  });
+}
+
 function panelAbierto() { return !$('#panel-sesiones').hidden; }
 function abrirPanel() {
   $('#panel-sesiones').hidden = false;
@@ -557,6 +602,7 @@ async function conBoton(btn, tarea) {
 
 function iniciar() {
   if (!$('#sesiones')) { return; }
+  vigilarMenus();
   try { $('#sesion-nombre').value = localStorage.getItem(CLAVE_NOMBRE) || ''; } catch (e) { /* nada */ }
 
   $('#btn-sesiones').addEventListener('click', () => (panelAbierto() ? cerrarPanel() : abrirPanel()));
