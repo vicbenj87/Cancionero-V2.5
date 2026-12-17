@@ -841,3 +841,39 @@ body.sin-scroll { overflow: hidden; }
    dejaba 75 % de opacidad y se transparentaba la etiqueta de al lado). */
 .fila-cancion .ver-letra:hover,
 .fila-cancion .ver-letra:focus-visible { opacity: 1; }
+
+
+/* ==========================================================================
+   Ajustes 2026-12-16
+   1 · Logo de la cabecera: a la derecha, alineado con el texto. Su borde de
+       arriba toca el alto de las mayúsculas de «IBM EL VIVERO» y el de abajo,
+       el pie de las letras de «Cancionero» (medido en pantalla). Se usa una
+       versión recortada del logo (media/marca/logo-cabecera.png, 357×240) que
+       no trae fondo sobrante alrededor del marco.
+   2 · Icono de proyectar: centrado en su casillero.
+   ========================================================================== */
+.portada {
+  --titulo-t: clamp(2.1rem, 5.5vw, 3.4rem);              /* = .portada__titulo */
+  --logo-alto: calc(1.15rem + var(--titulo-t) * .865);  /* de techo a piso del texto */
+  position: relative;
+  flex-wrap: nowrap;
+}
+.portada > div {
+  padding-right: calc(var(--logo-alto) * 1.484 + var(--u) * 2);
+}
+.portada__logo {
+  position: absolute;
+  right: 0;
+  top: calc(.72rem * .22);
+  height: var(--logo-alto);
+  width: auto;
+}
+
+.ver-letra__tarjeta svg {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0 12px;
+  box-sizing: content-box;
+}

@@ -4,7 +4,7 @@
    ============================================================================ */
 
 /* --- Menú (mismo dropdown oscuro que "Esta semana") -------------------- */
-.sesiones__panel { left: auto; right: 0; width: min(360px, 92vw); max-height: min(560px, 80vh); }
+.sesiones__panel { width: min(360px, 92vw); max-height: min(560px, 80vh); }
 
 .sesiones__detalle {
   flex: 0 0 auto;
@@ -165,8 +165,12 @@
     bottom: 0;
     width: auto;
     max-height: 82vh;
+    max-height: 82dvh;
     border-radius: 16px 16px 0 0;
     padding-bottom: max(16px, env(safe-area-inset-bottom));
     z-index: 150;
+    /* oscurece lo de atrás: queda claro que es una ventana encima */
+    box-shadow: 0 0 0 100vmax rgba(5, 8, 18, .55), 0 -8px 28px rgba(0, 0, 0, .45);
+    overscroll-behavior: contain;
   }
 }
